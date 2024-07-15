@@ -25,6 +25,8 @@ const (
 // InferenceServiceClient is the client API for InferenceService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// Service for performing model inference.
 type InferenceServiceClient interface {
 	Predict(ctx context.Context, in *InferenceRequest, opts ...grpc.CallOption) (*InferenceResponse, error)
 }
@@ -50,6 +52,8 @@ func (c *inferenceServiceClient) Predict(ctx context.Context, in *InferenceReque
 // InferenceServiceServer is the server API for InferenceService service.
 // All implementations must embed UnimplementedInferenceServiceServer
 // for forward compatibility.
+//
+// Service for performing model inference.
 type InferenceServiceServer interface {
 	Predict(context.Context, *InferenceRequest) (*InferenceResponse, error)
 	mustEmbedUnimplementedInferenceServiceServer()

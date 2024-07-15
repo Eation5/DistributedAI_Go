@@ -21,16 +21,167 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type Tensor_DataType int32
+
+const (
+	Tensor_DT_INVALID Tensor_DataType = 0
+	Tensor_DT_FLOAT   Tensor_DataType = 1
+	Tensor_DT_INT32   Tensor_DataType = 2
+	Tensor_DT_STRING  Tensor_DataType = 3
+	Tensor_DT_BOOL    Tensor_DataType = 4
+	Tensor_DT_DOUBLE  Tensor_DataType = 5
+	Tensor_DT_INT64   Tensor_DataType = 6
+)
+
+// Enum value maps for Tensor_DataType.
+var (
+	Tensor_DataType_name = map[int32]string{
+		0: "DT_INVALID",
+		1: "DT_FLOAT",
+		2: "DT_INT32",
+		3: "DT_STRING",
+		4: "DT_BOOL",
+		5: "DT_DOUBLE",
+		6: "DT_INT64",
+	}
+	Tensor_DataType_value = map[string]int32{
+		"DT_INVALID": 0,
+		"DT_FLOAT":   1,
+		"DT_INT32":   2,
+		"DT_STRING":  3,
+		"DT_BOOL":    4,
+		"DT_DOUBLE":  5,
+		"DT_INT64":   6,
+	}
+)
+
+func (x Tensor_DataType) Enum() *Tensor_DataType {
+	p := new(Tensor_DataType)
+	*p = x
+	return p
+}
+
+func (x Tensor_DataType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Tensor_DataType) Descriptor() protoreflect.EnumDescriptor {
+	return file_inference_inference_proto_enumTypes[0].Descriptor()
+}
+
+func (Tensor_DataType) Type() protoreflect.EnumType {
+	return &file_inference_inference_proto_enumTypes[0]
+}
+
+func (x Tensor_DataType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Tensor_DataType.Descriptor instead.
+func (Tensor_DataType) EnumDescriptor() ([]byte, []int) {
+	return file_inference_inference_proto_rawDescGZIP(), []int{0, 0}
+}
+
+// Represents a single tensor with its data, shape, and data type.
+type Tensor struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Dtype Tensor_DataType        `protobuf:"varint,1,opt,name=dtype,proto3,enum=inference.Tensor_DataType" json:"dtype,omitempty"`
+	Shape []int32                `protobuf:"varint,2,rep,packed,name=shape,proto3" json:"shape,omitempty"`
+	// Data can be one of these types, stored as raw bytes.
+	// The interpretation of these bytes depends on the 'dtype' field.
+	//
+	// Types that are valid to be assigned to Data:
+	//
+	//	*Tensor_RawData
+	Data          isTensor_Data `protobuf_oneof:"data"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Tensor) Reset() {
+	*x = Tensor{}
+	mi := &file_inference_inference_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Tensor) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Tensor) ProtoMessage() {}
+
+func (x *Tensor) ProtoReflect() protoreflect.Message {
+	mi := &file_inference_inference_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Tensor.ProtoReflect.Descriptor instead.
+func (*Tensor) Descriptor() ([]byte, []int) {
+	return file_inference_inference_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *Tensor) GetDtype() Tensor_DataType {
+	if x != nil {
+		return x.Dtype
+	}
+	return Tensor_DT_INVALID
+}
+
+func (x *Tensor) GetShape() []int32 {
+	if x != nil {
+		return x.Shape
+	}
+	return nil
+}
+
+func (x *Tensor) GetData() isTensor_Data {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *Tensor) GetRawData() []byte {
+	if x != nil {
+		if x, ok := x.Data.(*Tensor_RawData); ok {
+			return x.RawData
+		}
+	}
+	return nil
+}
+
+type isTensor_Data interface {
+	isTensor_Data()
+}
+
+type Tensor_RawData struct {
+	RawData []byte `protobuf:"bytes,3,opt,name=raw_data,json=rawData,proto3,oneof"`
+}
+
+func (*Tensor_RawData) isTensor_Data() {}
+
+// Request for an inference operation.
 type InferenceRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	InputData     []float32              `protobuf:"fixed32,1,rep,packed,name=input_data,json=inputData,proto3" json:"input_data,omitempty"`
+	ModelId       string                 `protobuf:"bytes,1,opt,name=model_id,json=modelId,proto3" json:"model_id,omitempty"`
+	ModelVersion  string                 `protobuf:"bytes,2,opt,name=model_version,json=modelVersion,proto3" json:"model_version,omitempty"`
+	Metadata      map[string]string      `protobuf:"bytes,3,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // Additional metadata for the request
+	Inputs        []*Tensor              `protobuf:"bytes,4,rep,name=inputs,proto3" json:"inputs,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *InferenceRequest) Reset() {
 	*x = InferenceRequest{}
-	mi := &file_inference_inference_proto_msgTypes[0]
+	mi := &file_inference_inference_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -42,7 +193,7 @@ func (x *InferenceRequest) String() string {
 func (*InferenceRequest) ProtoMessage() {}
 
 func (x *InferenceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inference_inference_proto_msgTypes[0]
+	mi := &file_inference_inference_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -55,26 +206,52 @@ func (x *InferenceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InferenceRequest.ProtoReflect.Descriptor instead.
 func (*InferenceRequest) Descriptor() ([]byte, []int) {
-	return file_inference_inference_proto_rawDescGZIP(), []int{0}
+	return file_inference_inference_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *InferenceRequest) GetInputData() []float32 {
+func (x *InferenceRequest) GetModelId() string {
 	if x != nil {
-		return x.InputData
+		return x.ModelId
+	}
+	return ""
+}
+
+func (x *InferenceRequest) GetModelVersion() string {
+	if x != nil {
+		return x.ModelVersion
+	}
+	return ""
+}
+
+func (x *InferenceRequest) GetMetadata() map[string]string {
+	if x != nil {
+		return x.Metadata
 	}
 	return nil
 }
 
+func (x *InferenceRequest) GetInputs() []*Tensor {
+	if x != nil {
+		return x.Inputs
+	}
+	return nil
+}
+
+// Response from an inference operation.
 type InferenceResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	OutputData    []float32              `protobuf:"fixed32,1,rep,packed,name=output_data,json=outputData,proto3" json:"output_data,omitempty"`
+	ModelId       string                 `protobuf:"bytes,1,opt,name=model_id,json=modelId,proto3" json:"model_id,omitempty"`
+	ModelVersion  string                 `protobuf:"bytes,2,opt,name=model_version,json=modelVersion,proto3" json:"model_version,omitempty"`
+	Metadata      map[string]string      `protobuf:"bytes,3,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // Additional metadata for the response
+	Outputs       []*Tensor              `protobuf:"bytes,4,rep,name=outputs,proto3" json:"outputs,omitempty"`
+	ErrorMessage  string                 `protobuf:"bytes,5,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"` // To indicate if an error occurred
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *InferenceResponse) Reset() {
 	*x = InferenceResponse{}
-	mi := &file_inference_inference_proto_msgTypes[1]
+	mi := &file_inference_inference_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -86,7 +263,7 @@ func (x *InferenceResponse) String() string {
 func (*InferenceResponse) ProtoMessage() {}
 
 func (x *InferenceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inference_inference_proto_msgTypes[1]
+	mi := &file_inference_inference_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -99,27 +276,80 @@ func (x *InferenceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InferenceResponse.ProtoReflect.Descriptor instead.
 func (*InferenceResponse) Descriptor() ([]byte, []int) {
-	return file_inference_inference_proto_rawDescGZIP(), []int{1}
+	return file_inference_inference_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *InferenceResponse) GetOutputData() []float32 {
+func (x *InferenceResponse) GetModelId() string {
 	if x != nil {
-		return x.OutputData
+		return x.ModelId
+	}
+	return ""
+}
+
+func (x *InferenceResponse) GetModelVersion() string {
+	if x != nil {
+		return x.ModelVersion
+	}
+	return ""
+}
+
+func (x *InferenceResponse) GetMetadata() map[string]string {
+	if x != nil {
+		return x.Metadata
 	}
 	return nil
+}
+
+func (x *InferenceResponse) GetOutputs() []*Tensor {
+	if x != nil {
+		return x.Outputs
+	}
+	return nil
+}
+
+func (x *InferenceResponse) GetErrorMessage() string {
+	if x != nil {
+		return x.ErrorMessage
+	}
+	return ""
 }
 
 var File_inference_inference_proto protoreflect.FileDescriptor
 
 const file_inference_inference_proto_rawDesc = "" +
 	"\n" +
-	"\x19inference/inference.proto\x12\tinference\"1\n" +
-	"\x10InferenceRequest\x12\x1d\n" +
+	"\x19inference/inference.proto\x12\tinference\"\xe6\x01\n" +
+	"\x06Tensor\x120\n" +
+	"\x05dtype\x18\x01 \x01(\x0e2\x1a.inference.Tensor.DataTypeR\x05dtype\x12\x14\n" +
+	"\x05shape\x18\x02 \x03(\x05R\x05shape\x12\x1b\n" +
+	"\braw_data\x18\x03 \x01(\fH\x00R\arawData\"o\n" +
+	"\bDataType\x12\x0e\n" +
 	"\n" +
-	"input_data\x18\x01 \x03(\x02R\tinputData\"4\n" +
-	"\x11InferenceResponse\x12\x1f\n" +
-	"\voutput_data\x18\x01 \x03(\x02R\n" +
-	"outputData2X\n" +
+	"DT_INVALID\x10\x00\x12\f\n" +
+	"\bDT_FLOAT\x10\x01\x12\f\n" +
+	"\bDT_INT32\x10\x02\x12\r\n" +
+	"\tDT_STRING\x10\x03\x12\v\n" +
+	"\aDT_BOOL\x10\x04\x12\r\n" +
+	"\tDT_DOUBLE\x10\x05\x12\f\n" +
+	"\bDT_INT64\x10\x06B\x06\n" +
+	"\x04data\"\x81\x02\n" +
+	"\x10InferenceRequest\x12\x19\n" +
+	"\bmodel_id\x18\x01 \x01(\tR\amodelId\x12#\n" +
+	"\rmodel_version\x18\x02 \x01(\tR\fmodelVersion\x12E\n" +
+	"\bmetadata\x18\x03 \x03(\v2).inference.InferenceRequest.MetadataEntryR\bmetadata\x12)\n" +
+	"\x06inputs\x18\x04 \x03(\v2\x11.inference.TensorR\x06inputs\x1a;\n" +
+	"\rMetadataEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xaa\x02\n" +
+	"\x11InferenceResponse\x12\x19\n" +
+	"\bmodel_id\x18\x01 \x01(\tR\amodelId\x12#\n" +
+	"\rmodel_version\x18\x02 \x01(\tR\fmodelVersion\x12F\n" +
+	"\bmetadata\x18\x03 \x03(\v2*.inference.InferenceResponse.MetadataEntryR\bmetadata\x12+\n" +
+	"\aoutputs\x18\x04 \x03(\v2\x11.inference.TensorR\aoutputs\x12#\n" +
+	"\rerror_message\x18\x05 \x01(\tR\ferrorMessage\x1a;\n" +
+	"\rMetadataEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x012X\n" +
 	"\x10InferenceService\x12D\n" +
 	"\aPredict\x12\x1b.inference.InferenceRequest\x1a\x1c.inference.InferenceResponseB\rZ\v./inferenceb\x06proto3"
 
@@ -135,19 +365,29 @@ func file_inference_inference_proto_rawDescGZIP() []byte {
 	return file_inference_inference_proto_rawDescData
 }
 
-var file_inference_inference_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_inference_inference_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_inference_inference_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_inference_inference_proto_goTypes = []any{
-	(*InferenceRequest)(nil),  // 0: inference.InferenceRequest
-	(*InferenceResponse)(nil), // 1: inference.InferenceResponse
+	(Tensor_DataType)(0),      // 0: inference.Tensor.DataType
+	(*Tensor)(nil),            // 1: inference.Tensor
+	(*InferenceRequest)(nil),  // 2: inference.InferenceRequest
+	(*InferenceResponse)(nil), // 3: inference.InferenceResponse
+	nil,                       // 4: inference.InferenceRequest.MetadataEntry
+	nil,                       // 5: inference.InferenceResponse.MetadataEntry
 }
 var file_inference_inference_proto_depIdxs = []int32{
-	0, // 0: inference.InferenceService.Predict:input_type -> inference.InferenceRequest
-	1, // 1: inference.InferenceService.Predict:output_type -> inference.InferenceResponse
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0, // 0: inference.Tensor.dtype:type_name -> inference.Tensor.DataType
+	4, // 1: inference.InferenceRequest.metadata:type_name -> inference.InferenceRequest.MetadataEntry
+	1, // 2: inference.InferenceRequest.inputs:type_name -> inference.Tensor
+	5, // 3: inference.InferenceResponse.metadata:type_name -> inference.InferenceResponse.MetadataEntry
+	1, // 4: inference.InferenceResponse.outputs:type_name -> inference.Tensor
+	2, // 5: inference.InferenceService.Predict:input_type -> inference.InferenceRequest
+	3, // 6: inference.InferenceService.Predict:output_type -> inference.InferenceResponse
+	6, // [6:7] is the sub-list for method output_type
+	5, // [5:6] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_inference_inference_proto_init() }
@@ -155,18 +395,22 @@ func file_inference_inference_proto_init() {
 	if File_inference_inference_proto != nil {
 		return
 	}
+	file_inference_inference_proto_msgTypes[0].OneofWrappers = []any{
+		(*Tensor_RawData)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_inference_inference_proto_rawDesc), len(file_inference_inference_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   2,
+			NumEnums:      1,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_inference_inference_proto_goTypes,
 		DependencyIndexes: file_inference_inference_proto_depIdxs,
+		EnumInfos:         file_inference_inference_proto_enumTypes,
 		MessageInfos:      file_inference_inference_proto_msgTypes,
 	}.Build()
 	File_inference_inference_proto = out.File
