@@ -4,14 +4,44 @@ package inference;
 
 option go_package = "./inference";
 
+// Represents a single tensor with its data, shape, and data type.
+message Tensor {
+  enum DataType {
+    DT_INVALID = 0;
+    DT_FLOAT = 1;
+    DT_INT32 = 2;
+    DT_STRING = 3;
+    DT_BOOL = 4;
+    DT_DOUBLE = 5;
+    DT_INT64 = 6;
+  }
+  DataType dtype = 1;
+  repeated int32 shape = 2;
+  // Data can be one of these types, stored as raw bytes.
+  // The interpretation of these bytes depends on the 'dtype' field.
+  oneof data {
+    bytes raw_data = 3;
+  }
+}
+
+// Request for an inference operation.
 message InferenceRequest {
-  repeated float input_data = 1;
+  string model_id = 1;
+  string model_version = 2;
+  map<string, string> metadata = 3; // Additional metadata for the request
+  repeated Tensor inputs = 4;
 }
 
+// Response from an inference operation.
 message InferenceResponse {
-  repeated float output_data = 1;
+  string model_id = 1;
+  string model_version = 2;
+  map<string, string> metadata = 3; // Additional metadata for the response
+  repeated Tensor outputs = 4;
+  string error_message = 5; // To indicate if an error occurred
 }
 
+// Service for performing model inference.
 service InferenceService {
   rpc Predict (InferenceRequest) returns (InferenceResponse);
 }
