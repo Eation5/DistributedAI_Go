@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package inference;
+
+option go_package = "./inference";
+
+message InferenceRequest {
+  repeated float input_data = 1;
+}
+
+message InferenceResponse {
+  repeated float output_data = 1;
+}
+
+service InferenceService {
+  rpc Predict (InferenceRequest) returns (InferenceResponse);
+}
